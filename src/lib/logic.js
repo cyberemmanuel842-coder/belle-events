@@ -96,7 +96,6 @@ export function planText(s) {
 }
 
 export const waLink = (text) => `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(text)}`
-export const mailLink = (subject, body) => `mailto:${COMPANY.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 
 /** Deterministic availability per act and date (demo). */
 export function availability(actId, date) {

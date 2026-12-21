@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-rou
 import { AnimatePresence, motion } from 'framer-motion'
 import { usePlan } from '../store'
 import { COMPANY, PRESETS, VENUES } from '../data'
-import { buildPlan, planText, waLink, mailLink } from '../lib/logic'
+import { buildPlan, planText, waLink } from '../lib/logic'
 import { Logo } from './ui'
 
 const NAV = [
@@ -81,7 +81,7 @@ function Footer() {
           <h4>Visit</h4>
           <p><a href={COMPANY.maps} target="_blank" rel="noreferrer">{COMPANY.address}</a></p>
           <h4>Talk to us</h4>
-          <p><a href={COMPANY.phoneHref}>{COMPANY.phone}</a><br /><a href={waLink('Hello Belle Events!')} target="_blank" rel="noreferrer">WhatsApp {COMPANY.whatsappDisplay}</a><br /><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>
+          <p><a href={COMPANY.phoneHref}>{COMPANY.phone}</a><br /><a href={waLink('Hello Belle Events!')} target="_blank" rel="noreferrer">WhatsApp {COMPANY.whatsappDisplay}</a></p>
         </div>
         <div>
           <h4>Plan</h4>
@@ -181,7 +181,6 @@ function QuoteDrawer() {
             <div className="drawer-foot">
               <a className="btn btn-wa" href={waLink(text)} target="_blank" rel="noreferrer">Request a quote on WhatsApp</a>
               <div className="drawer-foot-row">
-                <a className="btn btn-ghost" href={mailLink(`Quote request: ${PRESETS[state.eventType].label}`, text)}>Email</a>
                 <button className="btn btn-ghost" onClick={copy}>Copy</button>
                 <button className="btn btn-ghost" onClick={() => { dispatch({ type: 'reset' }); notify('Plan reset') }}>Reset</button>
               </div>

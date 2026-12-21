@@ -29,7 +29,7 @@ To show the site on another device on the same Wi-Fi, run `npm run dev` and open
 | `/venues` | Filterable sample venues. "Use this venue" adds it to the Event Builder and your event plan. |
 | `/entertainment` | Roster with 15-second previews, date availability and Add to plan. |
 | `/planning` | Editable run-of-show, plus a client portal with checklist, vendor approvals and seating. |
-| `/contact` | Enquiry form that sends to WhatsApp (+254 722 353 526) or email. |
+| `/contact` | Enquiry form that sends to WhatsApp (+254 722 353 526). |
 
 ## Before going live
 
@@ -38,5 +38,5 @@ To show the site on another device on the same Wi-Fi, run `npm run dev` and open
 * **Photos:** `public/photos/` holds free-licence Unsplash stock photos. Replace them with
   Belle Events' own event photos, keeping the same file names, and the whole site updates.
 * **No prices:** the site shows no prices. Visitors build an event plan and send it on
-  WhatsApp or email to ask for a quote.
+  WhatsApp to ask for a quote.
 * The event plan, song lists and timeline are saved in the visitor's browser (localStorage). No backend.

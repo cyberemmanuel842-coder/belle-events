@@ -12,7 +12,6 @@ export const COMPANY = {
   phoneHref: 'tel:+254738353526',
   whatsapp: '254722353526',
   whatsappDisplay: '+254 722 353 526',
-  email: 'info@belleevents.net',
   instagram: 'https://www.instagram.com/belleeventsltd/',
   facebook: 'https://www.facebook.com/belleeventsltd/',
   maps: 'https://www.google.com/maps/search/?api=1&query=Nyerere+Avenue+Mombasa+Kenya',

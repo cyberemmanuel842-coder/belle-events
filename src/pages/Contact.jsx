@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { COMPANY, PRESETS } from '../data'
 import { usePlan } from '../store'
 import { PageHeader, Reveal } from '../components/ui'
-import { mailLink, planText, waLink } from '../lib/logic'
+import { planText, waLink } from '../lib/logic'
 
 export default function Contact() {
   const { state, dispatch, setDrawerOpen } = usePlan()
@@ -48,7 +48,6 @@ export default function Contact() {
               <label className="field"><span>Tell us about your event</span><textarea rows={5} value={form.message} onChange={up('message')} placeholder="Theme, venue ideas, budget range…" /></label>
               <div className="row-gap wrap">
                 <button className="btn btn-wa" type="submit">Send via WhatsApp</button>
-                <a className="btn btn-ghost" href={mailLink(`Event enquiry: ${PRESETS[form.type].label}`, text)}>Send by email</a>
                 <button type="button" className="btn btn-ghost" onClick={() => setDrawerOpen(true)}>Attach my event plan</button>
               </div>
               {sent && <p className="ok-msg" role="status">WhatsApp should have opened with your message. If it didn't, call us on {COMPANY.phone}.</p>}
@@ -58,7 +57,6 @@ export default function Contact() {
             <a className="contact-card" href={COMPANY.maps} target="_blank" rel="noreferrer"><small>Office</small><b>{COMPANY.address}</b><span>Open in Google Maps →</span></a>
             <a className="contact-card" href={COMPANY.phoneHref}><small>Call</small><b>{COMPANY.phone}</b><span>Tap to call →</span></a>
             <a className="contact-card wa" href={waLink(planText(state))} target="_blank" rel="noreferrer"><small>WhatsApp bookings</small><b>{COMPANY.whatsappDisplay}</b><span>Send my plan summary →</span></a>
-            <a className="contact-card" href={`mailto:${COMPANY.email}`}><small>Email</small><b>{COMPANY.email}</b><span>Write to us →</span></a>
             <div className="contact-card socials-card"><small>Follow</small>
               <a href={COMPANY.instagram} target="_blank" rel="noreferrer">Instagram @belleeventsltd</a>
               <a href={COMPANY.facebook} target="_blank" rel="noreferrer">Facebook /belleeventsltd</a>
