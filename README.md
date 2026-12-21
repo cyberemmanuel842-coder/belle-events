@@ -40,3 +40,10 @@ To show the site on another device on the same Wi-Fi, run `npm run dev` and open
 * **No prices:** the site shows no prices. Visitors build an event plan and send it on
   WhatsApp to ask for a quote.
 * The event plan, song lists and timeline are saved in the visitor's browser (localStorage). No backend.
+
+## Live site (GitHub Pages)
+
+Every push to `main` builds the site and publishes it with GitHub Actions
+(`.github/workflows/deploy.yml`). One-time setup: in the repository go to
+**Settings → Pages** and set **Source** to **GitHub Actions**. The site is then at
+`https://cyberemmanuel842-coder.github.io/belle-events/`.
