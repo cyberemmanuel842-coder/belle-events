@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react'
 import { PRESETS, TIMELINES } from './data'
 
-const KEY = 'belle-events-plan-v1'
+const KEY = 'belle-events-plan-v2'
 
 const timelineFor = (type) =>
   TIMELINES[type].map(([title, start, dur, owner], i) => ({ id: `${type}-${i}-${Math.random().toString(36).slice(2, 6)}`, title, start, dur, owner }))
@@ -13,9 +13,8 @@ export const initialState = {
   venueId: null,
   region: 'coast',
   eventDate: '',
-  timeOfDay: 'night',
   lightPreset: 'amber',
-  decor: { drape: 'blush', arch: 'circle', centre: 'tall', florals: 'blushwhite' },
+  decor: { drape: 'blush', arch: 'draped', centre: 'runner', florals: 'blushwhite' },
   sound: { included: true, setting: 'indoor' },
   songs: { firstDance: '', requests: [], dnp: [] },
   acts: [],
@@ -50,7 +49,7 @@ function reducer(s, a) {
     case 'resetTimeline':
       return { ...s, timelines: { ...s.timelines, [a.eventType]: timelineFor(a.eventType) } }
     case 'reset':
-      return { ...initialState, timeOfDay: s.timeOfDay }
+      return { ...initialState }
     default:
       return s
   }

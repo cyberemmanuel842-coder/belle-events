@@ -3,7 +3,6 @@ import { AnimatePresence, motion, Reorder, useDragControls } from 'framer-motion
 import { CHECKLIST, PRESETS, VENDORS } from '../data'
 import { usePlan } from '../store'
 import { PageHeader, Reveal, Segmented } from '../components/ui'
-import { ksh } from '../lib/logic'
 
 const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m }
 const toTime = (m) => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }
@@ -193,18 +192,17 @@ function Checklist() {
 function Vendors() {
   const [status, setStatus] = useState({ d1: 'approved', d5: 'approved' })
   const label = { approved: 'Approved', changes: 'Changes requested', pending: 'Awaiting you' }
-  const approved = VENDORS.filter((v) => status[v.id] === 'approved').reduce((t, v) => t + v.amount, 0)
+  const approved = VENDORS.filter((v) => status[v.id] === 'approved').length
   return (
     <div className="vendors">
       <table>
-        <thead><tr><th>Vendor</th><th>Quote</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+        <thead><tr><th>Vendor</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>
           {VENDORS.map((v) => {
             const s = status[v.id] || 'pending'
             return (
               <tr key={v.id}>
                 <td><b>{v.role}</b><small>{v.name}</small></td>
-                <td>{ksh(v.amount)}</td>
                 <td><span className={`badge ${s === 'approved' ? 'ok' : s === 'changes' ? 'warn' : 'muted'}`}>{label[s]}</span></td>
                 <td className="v-actions">
                   <button className="btn btn-pink sm" onClick={() => setStatus({ ...status, [v.id]: 'approved' })} disabled={s === 'approved'}>Approve</button>
@@ -215,7 +213,7 @@ function Vendors() {
           })}
         </tbody>
       </table>
-      <p className="muted small">Approved so far: <b>{ksh(approved)}</b> of {ksh(VENDORS.reduce((t, v) => t + v.amount, 0))}</p>
+      <p className="muted small">Approved so far: <b>{approved}</b> of {VENDORS.length} vendors</p>
     </div>
   )
 }
@@ -225,7 +223,7 @@ export default function Planning() {
   const { state } = usePlan()
   return (
     <>
-      <PageHeader eyebrow="Event Planning & Coordination" title="Every minute, planned." script="run-of-show to client portal" vt="svc-planning">
+      <PageHeader eyebrow="Event Planning & Coordination" title="Every minute, planned." script="run-of-show to client portal" vt="svc-planning" img="table-setting">
         Start from a sample timeline for your event type and change the blocks to suit. Then look through the client portal our booked couples and committees use.
       </PageHeader>
 

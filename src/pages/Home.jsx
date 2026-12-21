@@ -5,39 +5,32 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { motion } from 'framer-motion'
 import { COMPANY, PRESETS, SERVICES } from '../data'
 import { usePlan, useReducedMotion } from '../store'
-import { KineticText, PlanCanvas, Reveal, TiltCard } from '../components/ui'
+import { KineticText, ParallaxPhoto, Photo, Reveal, TiltCard } from '../components/ui'
 import { waLink } from '../lib/logic'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const HERO_ADDONS = { stage: true, led: true, dance: true, arch: true, dj: true, uplight: true }
 const STEPS = [
-  { k: '01', t: 'Blueprint', d: 'Every event starts as a floor plan: capacity, flow, sightlines and power.' },
-  { k: '02', t: 'Dress the room', d: 'Tables, linen, a stage and draped fabric go in, styled to your palette.' },
-  { k: '03', t: 'Light & sound', d: 'Trusses, uplighting, the LED wall and the DJ booth go in and get tuned.' },
-  { k: '04', t: 'Your night', d: 'Your guests arrive to a finished room. Use the toggle below to switch between day and night.' },
+  { k: '01', img: 'hero-ballroom', t: 'Plan the room', d: 'Every event starts with a floor plan: capacity, flow, sightlines and power.' },
+  { k: '02', img: 'hero-aisle', t: 'Dress it', d: 'Florals, linen, draping and styled tables, all in your palette.' },
+  { k: '03', img: 'hero-lights', t: 'Light & sound', d: 'Stage lighting, uplighting and a sound system tuned to the room.' },
+  { k: '04', img: 'hero-night', t: 'Your night', d: 'Your guests arrive, and the celebration begins.' },
 ]
 
 function Hero() {
   const section = useRef(null)
-  const progress = useRef(0)
   const reduced = useReducedMotion()
-  const { state } = usePlan()
 
   useLayoutEffect(() => {
-    if (reduced) { progress.current = 1; return }
+    if (reduced) return
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: section.current,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: true,
-        onUpdate: (self) => { progress.current = self.progress },
-      })
       const tl = gsap.timeline({ scrollTrigger: { trigger: section.current, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-      tl.to('.hero-title-wrap', { yPercent: -30, opacity: 0, duration: 0.18 }, 0.04)
+      tl.to('.hero-title-wrap', { yPercent: -30, opacity: 0, duration: 0.14 }, 0.04)
+      tl.fromTo('.hero-layer-0 img', { scale: 1.05 }, { scale: 1.25, duration: 0.3, ease: 'none' }, 0)
       gsap.utils.toArray('.hero-step').forEach((el, i) => {
         const at = 0.1 + i * 0.22
+        tl.fromTo(`.hero-layer-${i + 1}`, { opacity: 0 }, { opacity: 1, duration: 0.08 }, at - 0.02)
+        tl.fromTo(`.hero-layer-${i + 1} img`, { scale: 1.18 }, { scale: 1.02, duration: 0.3, ease: 'none' }, at - 0.02)
         tl.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.07 }, at)
         if (i < STEPS.length - 1) tl.to(el, { opacity: 0, y: -40, duration: 0.07 }, at + 0.16)
       })
@@ -49,21 +42,17 @@ function Hero() {
   return (
     <section ref={section} className={`hero ${reduced ? 'hero-static' : ''}`} aria-label="Belle Events introduction">
       <div className="hero-sticky">
-        <PlanCanvas
-          mode="hero"
-          eager
-          className="hero-canvas"
-          progressRef={progress}
-          overrides={{ addons: HERO_ADDONS, guests: 220, eventType: 'wedding' }}
-          camera={{ position: [0, 30, 30], fov: 40, near: 0.1, far: 300 }}
-        />
+        <div className="hero-layers">
+          <Photo name="hero-reception" alt="Draped reception hall with chandelier and warm string lights" className="hero-layer hero-layer-0" eager />
+          {!reduced && STEPS.map((s, i) => <Photo key={s.img} name={s.img} alt="" className={`hero-layer hero-layer-${i + 1}`} eager={i === 0} />)}
+        </div>
         <div className="hero-vignette" />
         <div className="hero-title-wrap container">
           <p className="eyebrow">Belle Events Limited · Mombasa, Kenya</p>
           <KineticText text="Events, beautifully made." className="hero-title" delay={0.2} />
-          <p className="hero-sub">Planning, decor, sound, entertainment and venues from one team. Scroll to watch a room get built.</p>
+          <p className="hero-sub">Planning, decor, sound, entertainment and venues from one team, for weddings, corporate events, graduations and birthdays.</p>
           <div className="hero-ctas">
-            <Link to="/configurator" className="btn btn-pink" viewTransition>Design your event in 3D</Link>
+            <Link to="/configurator" className="btn btn-pink" viewTransition>Plan your event</Link>
             <a href={waLink('Hello Belle Events! I would like to plan an event.')} className="btn btn-ghost-light" target="_blank" rel="noreferrer">WhatsApp us</a>
           </div>
           <div className="scroll-hint" aria-hidden="true"><span />Scroll</div>
@@ -78,7 +67,6 @@ function Hero() {
           ))}
         </div>
         <div className="hero-progress" aria-hidden="true"><div className="hero-progress-bar" /></div>
-        <div className="hero-mode-pill" aria-hidden="true">{state.timeOfDay === 'day' ? 'Daytime garden ceremony' : 'Evening reception'}</div>
       </div>
     </section>
   )
@@ -96,6 +84,7 @@ function Services() {
           {SERVICES.map((s, i) => (
             <Reveal key={s.slug} delay={i * 0.06}>
               <TiltCard className={`service-card accent-${s.accent}`}>
+                <Photo name={s.img} alt={s.title} className="sc-photo" />
                 <span className="sc-no">{s.no}</span>
                 <h3 style={{ viewTransitionName: `svc-${s.slug}` }}>{s.title}</h3>
                 <p>{s.blurb}</p>
@@ -131,10 +120,11 @@ function EventTypes() {
           {Object.values(PRESETS).map((p, i) => (
             <Reveal key={p.id} delay={i * 0.05}>
               <button className={`type-card t-${p.id}`} onClick={() => go(p.id)}>
+                <Photo name={p.img} alt="" className="type-photo" />
                 <span className="type-art" aria-hidden="true">{art[p.id]}</span>
                 <span className="type-name">{p.label}</span>
                 <span className="type-tag">{p.tagline}</span>
-                <span className="type-go">Configure in 3D →</span>
+                <span className="type-go">Plan this event →</span>
               </button>
             </Reveal>
           ))}
@@ -146,7 +136,7 @@ function EventTypes() {
 
 function Tools() {
   const tools = [
-    { to: '/configurator', t: '3D Event Configurator', d: 'Set the guest count, choose add-ons and walk around the room.' },
+    { to: '/configurator', t: 'Event Builder', d: 'Choose your occasion, guest count and add-ons.' },
     { to: '/decor', t: 'Palette Switcher', d: 'Choose drapes, florals, centrepieces and lighting, then share the moodboard link.' },
     { to: '/sound-dj', t: 'Sound Spec Matcher', d: 'Get the right PA for your venue, preview genres and build your song lists.' },
     { to: '/venues', t: 'Venue Directory', d: 'Filter venues on the coast, in Nairobi and upcountry by capacity, generator backup and curfew.' },
@@ -158,8 +148,8 @@ function Tools() {
       <div className="container">
         <Reveal>
           <p className="eyebrow">Plan it yourself, then hand it to us</p>
-          <h2 className="display-md">Six interactive tools, <em>one live quote.</em></h2>
-          <p className="lede-dark">Every choice you make goes into one estimate in Kenyan Shillings. Send it to us on WhatsApp when you're ready.</p>
+          <h2 className="display-md">Six interactive tools, <em>one event plan.</em></h2>
+          <p className="lede-dark">Every choice you make goes into one event plan. Send it to us on WhatsApp and we'll reply with a tailored quote.</p>
         </Reveal>
         <ol className="tools-list">
           {tools.map((t, i) => (
@@ -206,10 +196,45 @@ function Process() {
   )
 }
 
+const GALLERY = [
+  ['toast', 'Guests raising a toast at a reception'],
+  ['wedding-aisle', 'Garden ceremony aisle with flower stands'],
+  ['graduation', 'Graduates throwing their caps'],
+  ['concert-crowd', 'Crowd dancing under stage lights'],
+  ['long-table', 'Long dinner table with low florals'],
+  ['conference', 'Conference stage with a full audience'],
+  ['balloons', 'Colourful balloons for a birthday'],
+  ['bouquet', 'Bride holding a bouquet'],
+]
+
+function Gallery() {
+  return (
+    <section className="section gallery-section">
+      <div className="container">
+        <Reveal className="gallery-head">
+          <div>
+            <p className="eyebrow">Moments we love</p>
+            <h2 className="display-md">Celebrations, <em>beautifully made.</em></h2>
+          </div>
+          <a href={COMPANY.instagram} target="_blank" rel="noreferrer" className="btn btn-dark">Follow @belleeventsltd</a>
+        </Reveal>
+        <div className="gallery-grid">
+          {GALLERY.map(([n, alt], i) => (
+            <Reveal key={n} delay={(i % 4) * 0.05} className={`g-item g-${i}`}>
+              <ParallaxPhoto name={n} alt={alt} strength={30} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function ContactBand() {
   const reduced = useReducedMotion()
   return (
     <section className="section contact-band">
+      <ParallaxPhoto name="confetti-stage" alt="" className="cb-photo" strength={80} />
       <div className="container cb-inner">
         <motion.div className="cb-orb" animate={reduced ? {} : { rotate: 360 }} transition={{ repeat: Infinity, duration: 40, ease: 'linear' }} aria-hidden="true" />
         <Reveal>
@@ -239,6 +264,7 @@ export default function Home() {
       <div className="warm">
         <Tools />
         <Process />
+        <Gallery />
       </div>
       <ContactBand />
     </>

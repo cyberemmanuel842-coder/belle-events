@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { usePlan } from '../store'
-import { COMPANY, LIGHT_PRESETS, PRESETS, VENUES } from '../data'
-import { buildQuote, ksh, quoteText, waLink, mailLink } from '../lib/logic'
+import { COMPANY, PRESETS, VENUES } from '../data'
+import { buildPlan, planText, waLink, mailLink } from '../lib/logic'
 import { Logo } from './ui'
 
 const NAV = [
-  { to: '/configurator', label: '3D Configurator' },
+  { to: '/configurator', label: 'Event Builder' },
   { to: '/decor', label: 'Decor' },
   { to: '/sound-dj', label: 'Sound & DJ' },
   { to: '/venues', label: 'Venues' },
@@ -93,56 +93,19 @@ function Footer() {
       </div>
       <div className="container footer-base">
         <span>© {new Date().getFullYear()} {COMPANY.name}. All rights reserved.</span>
-        <span className="muted">Prices shown are indicative estimates in Kenyan Shillings and include 16% VAT.</span>
+        <span className="muted">Event photos: Unsplash</span>
       </div>
     </footer>
   )
 }
 
-function DayNight() {
-  const { state, dispatch } = usePlan()
-  const night = state.timeOfDay === 'night'
-  return (
-    <div className="daynight" role="group" aria-label="Scene lighting">
-      <button
-        className={`dn-switch ${night ? 'night' : 'day'}`}
-        onClick={() => dispatch({ type: 'set', patch: { timeOfDay: night ? 'day' : 'night' } })}
-        aria-label={night ? 'Switch to daytime garden lighting' : 'Switch to evening reception lighting'}
-        title={night ? 'Evening reception' : 'Daytime garden'}
-      >
-        <motion.span className="dn-knob" layout transition={{ type: 'spring', stiffness: 500, damping: 30 }}>
-          {night ? '☾' : '☀'}
-        </motion.span>
-        <span className="dn-label">{night ? 'Night' : 'Day'}</span>
-      </button>
-      <AnimatePresence>
-        {night && (
-          <motion.div className="dn-presets" initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 'auto' }} exit={{ opacity: 0, width: 0 }}>
-            {LIGHT_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                className={`dn-chip ${state.lightPreset === p.id ? 'on' : ''}`}
-                style={{ background: p.swatch }}
-                onClick={() => dispatch({ type: 'set', patch: { lightPreset: p.id } })}
-                aria-label={`${p.label} uplighting`}
-                aria-pressed={state.lightPreset === p.id}
-                title={p.label}
-              />
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
-
-function QuoteButton() {
+function PlanButton() {
   const { state, setDrawerOpen } = usePlan()
-  const q = buildQuote(state)
+  const p = buildPlan(state)
   return (
-    <button className="quote-fab" onClick={() => setDrawerOpen(true)} aria-label="Open your live quote">
-      <span className="qf-label">Live quote</span>
-      <motion.span key={q.total} className="qf-total" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{ksh(q.total)}</motion.span>
+    <button className="quote-fab" onClick={() => setDrawerOpen(true)} aria-label="Open my event plan">
+      <span className="qf-label">My event plan</span>
+      <motion.span key={p.count} className="qf-total" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{p.count} selections · Get a quote</motion.span>
     </button>
   )
 }
@@ -157,17 +120,17 @@ function WhatsAppFab() {
 
 function QuoteDrawer() {
   const { state, dispatch, drawerOpen, setDrawerOpen, notify } = usePlan()
-  const q = buildQuote(state)
-  const text = quoteText(state)
+  const p = buildPlan(state)
+  const text = planText(state)
   const venue = VENUES.find((v) => v.id === state.venueId)
   useEffect(() => {
     const f = (e) => e.key === 'Escape' && setDrawerOpen(false)
     window.addEventListener('keydown', f)
     return () => window.removeEventListener('keydown', f)
   }, [setDrawerOpen])
-  const groups = [...new Set(q.lines.map((l) => l.group))]
+  const groups = [...new Set(p.lines.map((l) => l.group))]
   const copy = async () => {
-    try { await navigator.clipboard.writeText(text); notify('Quote summary copied') } catch { notify('Copy failed: select the text manually') }
+    try { await navigator.clipboard.writeText(text); notify('Plan summary copied') } catch { notify('Copy failed: select the text manually') }
   }
   return (
     <AnimatePresence>
@@ -178,7 +141,7 @@ function QuoteDrawer() {
             className="drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Your live quote"
+            aria-label="My event plan"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -186,11 +149,11 @@ function QuoteDrawer() {
           >
             <div className="drawer-head">
               <div>
-                <p className="eyebrow">Indicative estimate</p>
+                <p className="eyebrow">My event plan</p>
                 <h3>{PRESETS[state.eventType].label}</h3>
-                <p className="muted small">{state.guests} guests · {q.layout.tables} tables · {venue ? venue.name : 'venue TBC'}</p>
+                <p className="muted small">{state.guests} guests · {p.layout.tables} tables · {venue ? venue.name : 'venue TBC'}</p>
               </div>
-              <button className="icon-btn" onClick={() => setDrawerOpen(false)} aria-label="Close quote">✕</button>
+              <button className="icon-btn" onClick={() => setDrawerOpen(false)} aria-label="Close plan">✕</button>
             </div>
             <div className="drawer-body">
               <div className="field-row">
@@ -201,26 +164,22 @@ function QuoteDrawer() {
                 <div key={g} className="q-group">
                   <h5>{g}</h5>
                   <AnimatePresence initial={false}>
-                    {q.lines.filter((l) => l.group === g).map((l) => (
+                    {p.lines.filter((l) => l.group === g).map((l) => (
                       <motion.div layout key={l.label} className="q-line" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
-                        <span>{l.label}</span><b>{ksh(l.amount)}</b>
+                        <span>{l.label}</span>
                       </motion.div>
                     ))}
                   </AnimatePresence>
                 </div>
               ))}
-              <div className="q-totals">
-                <div><span>Subtotal</span><b>{ksh(q.subtotal)}</b></div>
-                <div><span>VAT 16%</span><b>{ksh(q.vat)}</b></div>
-                <div className="q-total"><span>Total</span><b>{ksh(q.total)}</b></div>
-              </div>
               {(state.songs.requests.length > 0 || state.songs.dnp.length > 0) && (
                 <p className="muted small">Includes {state.songs.requests.length} song requests and {state.songs.dnp.length} do-not-play entries for your DJ.</p>
               )}
-              <label className="field"><span>Notes for the team</span><textarea rows={3} value={state.client.notes} onChange={(e) => dispatch({ type: 'client', patch: { notes: e.target.value } })} placeholder="Theme, colours, dietary needs, anything else…" /></label>
+              <label className="field"><span>Notes for the team</span><textarea rows={3} value={state.client.notes} onChange={(e) => dispatch({ type: 'client', patch: { notes: e.target.value } })} placeholder="Theme, colours, budget range, anything else…" /></label>
+              <p className="muted small">Send this plan to Belle Events and the team will reply with a tailored quote.</p>
             </div>
             <div className="drawer-foot">
-              <a className="btn btn-wa" href={waLink(text)} target="_blank" rel="noreferrer">Send on WhatsApp</a>
+              <a className="btn btn-wa" href={waLink(text)} target="_blank" rel="noreferrer">Request a quote on WhatsApp</a>
               <div className="drawer-foot-row">
                 <a className="btn btn-ghost" href={mailLink(`Quote request: ${PRESETS[state.eventType].label}`, text)}>Email</a>
                 <button className="btn btn-ghost" onClick={copy}>Copy</button>
@@ -253,9 +212,9 @@ export default function Layout() {
       </main>
       <Footer />
       <div className="floating">
-        <DayNight />
+        <span />
         <div className="floating-right">
-          <QuoteButton />
+          <PlanButton />
           <WhatsAppFab />
         </div>
       </div>

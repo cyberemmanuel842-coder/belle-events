@@ -3,23 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { REGIONS, VENUES } from '../data'
 import { usePlan } from '../store'
-import { PageHeader, Segmented, TiltCard } from '../components/ui'
-import { ksh } from '../lib/logic'
+import { PageHeader, Photo, Segmented, TiltCard } from '../components/ui'
 
 const late = (c) => c === 'None' || c >= '23:00'
-
-function VenueArt({ v }) {
-  const hue = { coast: [195, 330], nairobi: [260, 320], upcountry: [140, 30] }[v.region]
-  return (
-    <div className={`venue-art set-${v.setting}`} style={{ '--h1': hue[0], '--h2': hue[1] }}>
-      <span className="va-sun" />
-      <span className="va-ground" />
-      {v.setting !== 'indoor' && <span className="va-tent" />}
-      {v.setting !== 'outdoor' && <span className="va-hall" />}
-      <span className="va-cap">{v.capacity}</span>
-    </div>
-  )
-}
 
 export default function Venues() {
   const { state, dispatch, notify } = usePlan()
@@ -46,8 +32,8 @@ export default function Venues() {
 
   return (
     <>
-      <PageHeader eyebrow="Venue Sourcing Directory" title="Find the right venue." script="coast, city or countryside" vt="svc-venues">
-        Filter venues on the coast, in Nairobi and upcountry by capacity, parking, generator backup, noise curfew and space for a rain-plan tent. Choose "Use this venue" to send it to the configurator and your quote.
+      <PageHeader eyebrow="Venue Sourcing Directory" title="Find the right venue." script="coast, city or countryside" vt="svc-venues" img="lawn-chairs">
+        Filter venues on the coast, in Nairobi and upcountry by capacity, parking, generator backup, noise curfew and space for a rain-plan tent. Choose "Use this venue" to add it to your event plan.
       </PageHeader>
 
       <section className="section venues-section">
@@ -77,7 +63,7 @@ export default function Venues() {
               {list.map((v) => (
                 <motion.div key={v.id} layout initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.92 }} transition={{ duration: 0.3 }}>
                   <TiltCard className={`venue-card ${state.venueId === v.id ? 'selected' : ''}`}>
-                    <VenueArt v={v} />
+                    <div className="venue-photo"><Photo name={v.img} alt={`${v.name}, ${v.area}`} /><span className="va-cap">{v.capacity}</span></div>
                     <div className="vc-body">
                       <div className="vc-top">
                         <span className="vc-region">{REGIONS.find((r) => r.id === v.region).label}</span>
@@ -93,7 +79,7 @@ export default function Venues() {
                         <li className={v.tent ? '' : 'no'}>{v.tent ? 'Tent space' : 'No tent space'}</li>
                       </ul>
                       <div className="vc-foot">
-                        <span>from <b>{ksh(v.from)}</b></span>
+                        <span className="muted small">Up to <b>{v.capacity}</b> guests</span>
                         <button className="btn btn-pink sm" onClick={() => use(v)}>{state.venueId === v.id ? 'Selected ✓' : 'Use this venue'}</button>
                       </div>
                     </div>

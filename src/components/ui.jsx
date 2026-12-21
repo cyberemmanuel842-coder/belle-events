@@ -1,8 +1,7 @@
 import { Fragment, useRef } from 'react'
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { usePlan, useReducedMotion } from '../store'
-import LazyCanvas from '../three/LazyCanvas'
-import EventScene from '../three/EventScene'
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
+import { useReducedMotion } from '../store'
+import { photo } from '../data'
 
 export function Logo({ dark = false, className = '' }) {
   return <img className={`logo ${className}`} src={dark ? './belle-logo-dark.png' : './belle-logo.png'} alt="Belle Events Limited" width="1007" height="483" />
@@ -72,9 +71,10 @@ export function TiltCard({ children, className = '', style, ...rest }) {
   )
 }
 
-export function PageHeader({ eyebrow, title, script, children, vt }) {
+export function PageHeader({ eyebrow, title, script, children, vt, img }) {
   return (
-    <header className="page-header">
+    <header className={`page-header ${img ? 'with-photo' : ''}`}>
+      {img && <Photo name={img} className="header-photo" eager kenburns />}
       <div className="container">
         <p className="eyebrow" style={vt ? { viewTransitionName: `${vt}-eyebrow` } : undefined}>{eyebrow}</p>
         <KineticText text={title} className="display" />
@@ -102,26 +102,32 @@ export function Reveal({ children, delay = 0, className = '', as = 'div' }) {
   )
 }
 
-/** EventScene wired to the shared plan state. */
-export function PlanCanvas({ mode = 'configurator', className = '', overrides = {}, autoRotate = false, eager = false, progressRef, camera }) {
-  const { state } = usePlan()
-  const reduced = useReducedMotion()
+/** Responsive photo with lazy loading and a soft fade-in. */
+export function Photo({ name, alt = '', className = '', position, eager = false, kenburns = false }) {
   return (
-    <LazyCanvas className={className} eager={eager} camera={camera}>
-      <EventScene
-        mode={mode}
-        guests={state.guests}
-        eventType={state.eventType}
-        addons={state.addons}
-        decor={state.decor}
-        timeOfDay={state.timeOfDay}
-        lightPreset={state.lightPreset}
-        reduced={reduced}
-        autoRotate={autoRotate}
-        progressRef={progressRef}
-        {...overrides}
+    <div className={`photo ${kenburns ? 'kenburns' : ''} ${className}`}>
+      <img
+        src={photo(name)}
+        alt={alt}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        style={position ? { objectPosition: position } : undefined}
+        onLoad={(e) => e.currentTarget.classList.add('loaded')}
       />
-    </LazyCanvas>
+    </div>
+  )
+}
+
+/** Photo that drifts slightly as the page scrolls (parallax). */
+export function ParallaxPhoto({ name, alt = '', className = '', strength = 60 }) {
+  const ref = useRef(null)
+  const reduced = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [-strength, strength])
+  return (
+    <div ref={ref} className={`photo parallax ${className}`}>
+      <motion.img src={photo(name)} alt={alt} loading="lazy" decoding="async" style={{ y, scale: 1.18 }} onLoad={(e) => e.currentTarget.classList.add('loaded')} />
+    </div>
   )
 }
 

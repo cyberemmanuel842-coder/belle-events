@@ -2,37 +2,61 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ADDONS, PRESETS, VENUES } from '../data'
 import { usePlan } from '../store'
-import { PageHeader, PlanCanvas, Segmented, Switch } from '../components/ui'
-import { buildQuote, ksh, layoutFor } from '../lib/logic'
+import { PageHeader, Photo, Segmented } from '../components/ui'
+import { buildPlan, layoutFor } from '../lib/logic'
 
 export default function Configurator() {
   const { state, dispatch, setDrawerOpen } = usePlan()
   const venue = VENUES.find((v) => v.id === state.venueId)
+  const preset = PRESETS[state.eventType]
   const L = layoutFor(state.guests, state.eventType)
-  const q = buildQuote(state)
+  const plan = buildPlan(state)
   const max = venue ? venue.capacity : 600
   const over = venue && state.guests >= venue.capacity
 
   return (
     <>
-      <PageHeader eyebrow="Interactive 3D Event Configurator" title="Build your room." script="drag to look around" vt="svc-events">
-        Choose an occasion, set your guest count and switch add-ons on or off. The room updates as you go, and so does your quote.
+      <PageHeader eyebrow="Event Builder" title="Build your event." script="your way" vt="svc-events" img="hero-reception">
+        Choose your occasion, set your guest count and pick the extras you want. Your plan updates as you go, ready to send to us for a quote.
       </PageHeader>
 
       <section className="section config-section">
         <div className="container config-grid">
           <div className="config-stage">
-            <PlanCanvas className="config-canvas" eager />
-            <div className="canvas-hud">
-              <span><b>{L.tables}</b> tables</span>
-              <span><b>{L.chairs}</b> chairs</span>
-              <span><b>{L.stageWidth.toFixed(1)} m</b> stage</span>
-              <span><b>~{L.floorArea} m²</b> floor</span>
+            <div className="config-photo">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div key={state.eventType} className="config-photo-inner" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
+                  <Photo name={preset.img} alt={preset.label} eager kenburns />
+                </motion.div>
+              </AnimatePresence>
+              <div className="config-photo-caption">
+                <p className="eyebrow">{preset.label}</p>
+                <p>{preset.tagline}</p>
+              </div>
+              <div className="canvas-hud">
+                <span><b>{state.guests}</b> guests</span>
+                <span><b>{L.tables}</b> tables</span>
+                <span><b>{L.seats}</b> per table</span>
+                <span><b>~{L.floorArea} m²</b> floor space</span>
+              </div>
             </div>
-            <p className="canvas-tip">Drag to orbit · scroll or pinch to zoom · use the Day/Night toggle at the bottom left</p>
+
+            <h4 className="addon-title">Add-ons <span className="muted">· tap to add or remove</span></h4>
+            <div className="addon-grid">
+              {ADDONS.map((a) => {
+                const on = !!state.addons[a.id]
+                return (
+                  <motion.button key={a.id} className={`addon-card ${on ? 'on' : ''}`} onClick={() => dispatch({ type: 'addon', id: a.id })} aria-pressed={on} whileTap={{ scale: 0.97 }}>
+                    <Photo name={a.img} alt="" />
+                    <span className="addon-check" aria-hidden="true">{on ? '✓' : '+'}</span>
+                    <span className="addon-text"><b>{a.label}</b><small>{a.note}</small></span>
+                  </motion.button>
+                )
+              })}
+            </div>
           </div>
 
-          <aside className="config-panel" aria-label="Configurator controls">
+          <aside className="config-panel" aria-label="Event builder controls">
             <div className="panel-block">
               <h4>Occasion</h4>
               <div className="preset-grid">
@@ -62,7 +86,7 @@ export default function Configurator() {
                 style={{ '--p': `${((Math.min(state.guests, max) - 20) / (max - 20)) * 100}%` }}
               />
               <div className="range-scale"><span>20</span><span>{max}</span></div>
-              <p className="muted small">{PRESETS[state.eventType].seats} seats per round table{state.eventType === 'corporate' ? ' (cabaret style)' : ''}.</p>
+              <p className="muted small">{L.tables} round tables of {L.seats}{state.eventType === 'corporate' ? ' (cabaret style)' : ''}.</p>
             </div>
 
             <div className="panel-block">
@@ -79,23 +103,14 @@ export default function Configurator() {
             </div>
 
             <div className="panel-block">
-              <h4>Add-ons</h4>
-              <div className="addon-list">
-                {ADDONS.map((a) => (
-                  <Switch key={a.id} checked={!!state.addons[a.id]} onChange={() => dispatch({ type: 'addon', id: a.id })} label={a.label} sub={`${a.note} · from ${ksh(a.price)}`} />
-                ))}
-              </div>
-            </div>
-
-            <div className="panel-block">
               <h4>Region</h4>
               <Segmented name="region" value={state.region} onChange={(id) => dispatch({ type: 'set', patch: { region: id } })} options={[{ id: 'coast', label: 'Coast' }, { id: 'nairobi', label: 'Nairobi' }, { id: 'upcountry', label: 'Upcountry' }]} />
             </div>
 
             <button className="quote-summary" onClick={() => setDrawerOpen(true)}>
-              <span>Live quote (incl. VAT)</span>
-              <motion.b key={q.total} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>{ksh(q.total)}</motion.b>
-              <small>{q.lines.length} line items · open the breakdown →</small>
+              <span>My event plan</span>
+              <motion.b key={plan.count} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>{plan.count} selections</motion.b>
+              <small>Review and request a quote →</small>
             </button>
             <div className="panel-links">
               <Link to="/decor" viewTransition>Style the decor →</Link>

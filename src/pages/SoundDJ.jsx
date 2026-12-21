@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { GENRES, PRESETS } from '../data'
 import { usePlan, useReducedMotion } from '../store'
-import { PageHeader, Reveal, Segmented, Switch } from '../components/ui'
-import { ksh, recommendSound } from '../lib/logic'
+import { PageHeader, Photo, Reveal, Segmented, Switch } from '../components/ui'
+import { recommendSound } from '../lib/logic'
 import { synth, GENRE_INFO } from '../audio/synth'
 
 function Coverage({ rec, outdoor, guests }) {
@@ -188,7 +188,7 @@ export default function SoundDJ() {
   ]
   return (
     <>
-      <PageHeader eyebrow="Sound, PA & DJ Spec Matcher" title="Sound sized to your room." script="and a DJ who reads it" vt="svc-sound">
+      <PageHeader eyebrow="Sound, PA & DJ Spec Matcher" title="Sound sized to your room." script="and a DJ who reads it" vt="svc-sound" img="stage-truss">
         Enter your guest count and venue setting and we'll recommend a full rig. Below that, try the genre previews and build your song lists.
       </PageHeader>
 
@@ -211,7 +211,7 @@ export default function SoundDJ() {
               <h4>Event</h4>
               <Segmented name="stype" size="sm" value={state.eventType} onChange={(id) => dispatch({ type: 'preset', id, keepGuests: true })} options={Object.values(PRESETS).map((p) => ({ id: p.id, label: p.short }))} />
             </div>
-            <Switch checked={state.sound.included} onChange={() => dispatch({ type: 'sound', patch: { included: !state.sound.included } })} label="Include sound & DJ in my quote" sub={ksh(rec.price) + ' estimated'} />
+            <Switch checked={state.sound.included} onChange={() => dispatch({ type: 'sound', patch: { included: !state.sound.included } })} label="Include sound & DJ in my plan" sub="Added to your event plan" />
           </div>
 
           <motion.div className="panel rec-card" layout>
@@ -220,7 +220,7 @@ export default function SoundDJ() {
                 <p className="eyebrow">Recommended rig</p>
                 <AnimatePresence mode="wait"><motion.h3 key={rec.tier.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>{rec.tier.name}</motion.h3></AnimatePresence>
               </div>
-              <div className="rec-price"><small>from</small><b>{ksh(rec.price)}</b></div>
+              <Photo name={rec.tier.id === 'essential' ? 'studio-mic' : rec.tier.id === 'premium' ? 'mic-crowd' : 'stage-truss'} alt="" className="rec-photo" />
             </div>
             <dl className="spec">
               {spec.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
