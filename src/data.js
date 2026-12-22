@@ -43,7 +43,7 @@ export const SERVICES = [
     img: 'draped-arch',
     no: '03',
     title: 'Decor Styling',
-    blurb: 'Draping, floral arches, centrepieces and lighting. Choose a palette and share the moodboard link with your family or committee.',
+    blurb: 'Draping, floral arches, centrepieces and lighting. Choose a palette and see the moodboard come together.',
     to: '/decor',
     cta: 'Style your palette',
     accent: 'pink',

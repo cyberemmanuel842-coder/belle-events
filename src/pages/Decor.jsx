@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ARCHES, CENTREPIECES, DRAPES, FLORALS, LIGHT_PRESETS } from '../data'
@@ -34,11 +34,6 @@ export default function Decor() {
     setParams({ drape: decor.drape, arch: decor.arch, centre: decor.centre, florals: decor.florals, light: lightPreset }, { replace: true, preventScrollReset: true })
   }, [decor, lightPreset, setParams])
 
-  const shareUrl = useMemo(() => {
-    const q = new URLSearchParams({ drape: decor.drape, arch: decor.arch, centre: decor.centre, florals: decor.florals, light: lightPreset })
-    return `${window.location.origin}${window.location.pathname}#/decor?${q}`
-  }, [decor, lightPreset])
-
   const drape = DRAPES.find((d) => d.id === decor.drape)
   const flor = FLORALS.find((d) => d.id === decor.florals)
   const arch = ARCHES.find((d) => d.id === decor.arch)
@@ -46,14 +41,10 @@ export default function Decor() {
   const light = LIGHT_PRESETS.find((d) => d.id === lightPreset)
   const set = (patch) => dispatch({ type: 'decor', patch })
 
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(shareUrl); notify('Moodboard link copied: share it with family or your committee') } catch { notify(shareUrl) }
-  }
-
   return (
     <>
-      <PageHeader eyebrow="Decor Styling & Palette Switcher" title="Style it your way." script="then share the moodboard" vt="svc-decor" img="draped-arch">
-        Choose fabric tones, florals, an arch, centrepieces and lighting. The preview and moodboard change with each choice, and the link at the bottom saves the whole look.
+      <PageHeader eyebrow="Decor Styling & Palette Switcher" title="Style it your way." script="see it come together" vt="svc-decor" img="draped-arch">
+        Choose fabric tones, florals, an arch, centrepieces and lighting. The preview and moodboard change with each choice.
       </PageHeader>
 
       <section className="section decor-section">
@@ -170,17 +161,6 @@ export default function Decor() {
                 <h4>Lighting</h4><p>{light.label} uplighting</p>
               </motion.div>
             </AnimatePresence>
-          </div>
-          <div className="share-box">
-            <div>
-              <h4>Share this look</h4>
-              <p className="muted small">The link saves every choice above. Anyone who opens it sees the same moodboard.</p>
-              <code className="share-url">{shareUrl}</code>
-            </div>
-            <div className="share-actions">
-              <button className="btn btn-pink" onClick={copy}>Copy moodboard link</button>
-              <a className="btn btn-ghost" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent('Our Belle Events decor moodboard: ' + shareUrl)}`}>Share on WhatsApp</a>
-            </div>
           </div>
         </div>
       </section>

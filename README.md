@@ -24,7 +24,7 @@ To show the site on another device on the same Wi-Fi, run `npm run dev` and open
 |---|---|
 | `/` | A scroll-driven photo hero, services, occasions, gallery and contact. |
 | `/configurator` | Event Builder: four occasions, guest slider from 20 to 600 and photo add-on cards. |
-| `/decor` | Drapes, florals, arch, centrepieces and lighting, with a shareable `?drape=…` moodboard link. |
+| `/decor` | Drapes, florals, arch, centrepieces and lighting, with a live moodboard. |
 | `/sound-dj` | PA rig recommender, Web Audio genre previews, song-request and do-not-play lists. |
 | `/venues` | Filterable sample venues. "Use this venue" adds it to the Event Builder and your event plan. |
 | `/entertainment` | Roster with 15-second previews, date availability and Add to plan. |

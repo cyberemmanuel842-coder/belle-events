@@ -137,7 +137,7 @@ function EventTypes() {
 function Tools() {
   const tools = [
     { to: '/configurator', t: 'Event Builder', d: 'Choose your occasion, guest count and add-ons.' },
-    { to: '/decor', t: 'Palette Switcher', d: 'Choose drapes, florals, centrepieces and lighting, then share the moodboard link.' },
+    { to: '/decor', t: 'Palette Switcher', d: 'Choose drapes, florals, centrepieces and lighting, and see the moodboard update as you go.' },
     { to: '/sound-dj', t: 'Sound Spec Matcher', d: 'Get the right PA for your venue, preview genres and build your song lists.' },
     { to: '/venues', t: 'Venue Directory', d: 'Filter venues on the coast, in Nairobi and upcountry by capacity, generator backup and curfew.' },
     { to: '/entertainment', t: 'Entertainment Quick-Book', d: 'MCs, bands, sax players, dancers and speakers, with live availability.' },
